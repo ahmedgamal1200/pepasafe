@@ -55,50 +55,105 @@ class HomeController extends Controller
     // يجب إضافة استخدام هذا الكلاس في بداية ملف الـ Controller:
 // use Illuminate\Http\Request;
 
-public function index(Request $request): View|Application|Factory // ⬅️ تم إضافة (Request $request) هنا
-{
-    $templateCount = 0;
-    $recipientCount = 0;
-    $templates = collect();
+// public function index(Request $request): View|Application|Factory // ⬅️ تم إضافة (Request $request) هنا
+// {
+//     $templateCount = 0;
+//     $recipientCount = 0;
+//     $templates = collect();
 
+//     $user = auth()->user();
+
+//     $user->load('paymentReceipts', 'subscription');
+
+//     $phone = PhoneNumber::query()->get();
+
+//     // 1. تحديد ترتيب الفرز المطلوب
+//     // نقرأ قيمة 'sort' من الـ URL. الافتراضي هو 'desc' (الأحدث أولاً).
+//     $sortOrder = $request->query('sort', 'desc');
+
+//     // 2. التحقق من صحة القيمة وتعيين الحقل المراد الفرز به
+//     $sortField = 'start_date'; // نستخدم تاريخ بدء الحدث للفرز (الأحدث/الأقدم)
+
+//     // تأكد أن القيمة المأخوذة إما 'asc' أو 'desc' فقط
+//     if (!in_array($sortOrder, ['asc', 'desc'])) {
+//         $sortOrder = 'desc';
+//     }
+
+
+//     // عرض الاحداث في صفحة الهوم الخاصة بالاحداث
+//     if ($user) {
+//         $eventsQuery = Event::query()
+//             ->where('user_id', $user->id)
+//             ->with(['documentTemplates', 'recipients'])
+//             // 3. ⬅️ تطبيق الفرز على مستوى قاعدة البيانات
+//             ->orderBy($sortField, $sortOrder);
+
+//         // 4. تطبيق الترقيم على الاستعلام المُرتب
+//         $events = $eventsQuery->paginate(12); // 12 عنصر لكل صفحة (يمكنك تعديلها)
+
+//         foreach ($events as $event) {
+//             $templateCount += $event->documentTemplates->count();
+//             $recipientCount += $event->recipients->count();
+//         }
+//     } else {
+//         $events = collect();
+//     }
+
+
+
+//     return view('eventors.home', compact(
+//         'user',
+//         'phone',
+//         'events',
+//         'recipientCount',
+//         'templateCount'
+//     ));
+// }
+
+public function index(Request $request): View|Application|Factory
+{
+    
     $user = auth()->user();
 
     $user->load('paymentReceipts', 'subscription');
 
+    $searchTerm = $request->query('search');
+
     $phone = PhoneNumber::query()->get();
 
-    // 1. تحديد ترتيب الفرز المطلوب
-    // نقرأ قيمة 'sort' من الـ URL. الافتراضي هو 'desc' (الأحدث أولاً).
     $sortOrder = $request->query('sort', 'desc');
+    $sortField = 'start_date';
 
-    // 2. التحقق من صحة القيمة وتعيين الحقل المراد الفرز به
-    $sortField = 'start_date'; // نستخدم تاريخ بدء الحدث للفرز (الأحدث/الأقدم)
-
-    // تأكد أن القيمة المأخوذة إما 'asc' أو 'desc' فقط
     if (!in_array($sortOrder, ['asc', 'desc'])) {
         $sortOrder = 'desc';
     }
 
-
-    // عرض الاحداث في صفحة الهوم الخاصة بالاحداث
     if ($user) {
         $eventsQuery = Event::query()
             ->where('user_id', $user->id)
-            ->with(['documentTemplates', 'recipients'])
-            // 3. ⬅️ تطبيق الفرز على مستوى قاعدة البيانات
-            ->orderBy($sortField, $sortOrder);
-
-        // 4. تطبيق الترقيم على الاستعلام المُرتب
-        $events = $eventsQuery->paginate(12); // 12 عنصر لكل صفحة (يمكنك تعديلها)
-
-        foreach ($events as $event) {
-            $templateCount += $event->documentTemplates->count();
-            $recipientCount += $event->recipients->count();
+            // ⬅️ التعديل هنا: استخدام withCount() لتحميل الأعداد كحقول
+            ->withCount(['documentTemplates', 'recipients'])
+            // مع إزالة with(['documentTemplates', 'recipients']) لأنه أصبح غير ضروري
+            ;
+        
+        if ($searchTerm) {
+            $eventsQuery->where('title', 'like', '%' . $searchTerm . '%');
         }
+        
+        $eventsQuery->orderBy($sortField, $sortOrder);
+
+        $events = $eventsQuery->paginate(12);
+
+        // ⬅️ التعديل هنا: حساب الإجماليات بجمع الحقول الجديدة
+        $templateCount = $events->sum('document_templates_count');
+        $recipientCount = $events->sum('recipients_count');
+
     } else {
         $events = collect();
+        // تأكد من تعريفها في حالة عدم وجود مستخدم
+        $templateCount = 0; 
+        $recipientCount = 0;
     }
-
 
 
     return view('eventors.home', compact(
@@ -109,7 +164,6 @@ public function index(Request $request): View|Application|Factory // ⬅️ تم
         'templateCount'
     ));
 }
-
     public function homeForGuests(Request $request): View|Application|Factory
     {
         $user = auth()->user();

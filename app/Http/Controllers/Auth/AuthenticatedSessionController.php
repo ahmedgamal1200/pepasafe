@@ -42,7 +42,9 @@ class AuthenticatedSessionController extends Controller
             }
         }
 
-        return back()->withErrors(['email-or-phone' => 'بيانات الدخول غير صحيحة']);
+            return back()->withErrors([
+                'email-or-phone' => trans_db('login.error')
+            ]);
 
     }
 

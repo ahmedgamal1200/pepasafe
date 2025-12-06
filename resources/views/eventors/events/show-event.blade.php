@@ -506,24 +506,30 @@
             </div>
         </div>
 
-        @if($enable_attendance)
-            <div class="bg-gray-200 rounded-md p-4 mb-6">
-                <div class="flex justify-between items-center {{ $isRTL ? 'flex-row-reverse' : '' }}">
-                    <span class="text-sm sm:text-base font-medium">{{ trans_db('attendance.manual_enable') }}</span>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox"
-                               class="sr-only peer"
-                               id="attendance-switch"
-                            {{ User::where('is_attendance', 1)
-                               ->whereIn('id', Recipient::where('event_id', $event->id)->pluck('user_id'))
-                               ->exists() ? 'checked' : '' }}>
-                        <div class="w-11 h-6 bg-gray-300 rounded-full peer-checked:bg-green-600 transition"></div>
-                        <div
-                            class="absolute {{ $isRTL ? 'right-1' : 'left-1' }} top-1 bg-white w-4 h-4 rounded-full peer-checked:translate-x-5 transition"></div>
-                    </label>
+       @if($enable_attendance)
+    <div class="bg-gray-200 rounded-md p-4 mb-6">
+        <div class="flex justify-between items-center {{ $isRTL ? 'flex-row-reverse' : '' }}">
+            <span class="text-sm sm:text-base font-medium">{{ trans_db('attendance.manual_enable') }}</span>
+
+            <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox"
+                       class="sr-only peer"
+                       id="attendance-switch"
+                       {{ User::where('is_attendance', 1)
+                           ->whereIn('id', Recipient::where('event_id', $event->id)->pluck('user_id'))
+                           ->exists() ? 'checked' : '' }}>
+
+                <div class="w-11 h-6 bg-gray-300 rounded-full peer-checked:bg-green-600 transition"></div>
+
+                <div
+                    class="absolute top-1 bg-white w-4 h-4 rounded-full transition
+                        {{ $isRTL ? 'right-1 peer-checked:-translate-x-5' : 'left-1 peer-checked:translate-x-5' }}">
                 </div>
-            </div>
-        @endif
+            </label>
+        </div>
+    </div>
+@endif
+
 
         <div class="flex flex-col lg:flex-row justify-between items-start gap-6 mb-6">
             <div class="flex items-start gap-3 {{ $isRTL ? 'flex-row-reverse' : '' }}">

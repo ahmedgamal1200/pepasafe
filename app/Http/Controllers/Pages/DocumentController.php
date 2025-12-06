@@ -30,85 +30,167 @@ use Throwable;
 class DocumentController extends Controller
 {
 
+    // public function index(Request $request): View|Factory|Application
+    // {
+    //     $user = auth()->user();
+    //     $document = null;      // ستبقى هذه للوثائق العادية
+    //     $attendanceDocument = null; // جديد: لوثائق الحضور
+    //     $event = null;
+    //     $templateCount = 0;
+    //     $recipientCount = 0;
+
+    //     if ($request->has('query')) {
+    //         $query = $request->query('query');
+
+    //         // 1. البحث عن Document (الوثائق العادية) بالـ UUID أو الكود
+    //         $document = Document::query()
+    //             ->where('unique_code', $query)
+    //             ->orWhere('uuid', $query)
+    //             ->first();
+
+    //         // 2. البحث عن AttendanceDocument (وثائق الحضور) بالـ UUID أو الكود
+    //         $attendanceDocument = AttendanceDocument::query()
+    //             ->where('unique_code', $query) // إذا كان AttendanceDocument يحتوي على unique_code
+    //             ->orWhere('uuid', $query)      // إذا كان AttendanceDocument يحتوي على uuid
+    //             ->first();
+
+    //         // 3. البحث عن event بالـ title (يبقى كما هو)
+    //         $event = Event::query()
+    //             ->where('title', 'like', '%'.$query.'%')
+    //             ->first();
+
+    //         // 4. لو لقينا الحدث، نحسب العدد (نجمع الوثائق وقوالب الحضور)
+    //         if ($event) {
+    //             // عدد قوالب الوثائق العادية + عدد قوالب الحضور
+    //             $documentTemplateCount = DocumentTemplate::where('event_id', $event->id)->count();
+    //             $attendanceTemplateCount = AttendanceTemplate::where('event_id', $event->id)->count();
+    //             $templateCount = $documentTemplateCount + $attendanceTemplateCount;
+
+    //             $recipientCount = Recipient::where('event_id', $event->id)->count();
+    //         }
+    //     }
+
+    //     // 5. جلب وثائق الوثائق العادية للمستخدم الحالي (للعرض في الصفحة)
+    //     $documents = Document::whereHas('recipient', function ($query) use ($user) {
+    //         $query->where('user_id', $user->id);
+    //     });
+
+    //     // 6. جلب وثائق الحضور للمستخدم الحالي (للعرض في الصفحة)
+    //     $attendanceDocuments = AttendanceDocument::whereHas('recipient', function ($query) use ($user) {
+    //         $query->where('user_id', $user->id);
+    //     });
+
+    //     // 7. دمج وتصفيف كل المستندات (Collection Merge)
+    //     // جمع كل المستندات وفرزها حسب تاريخ الإنشاء مثلاً
+    //     $allDocuments = $documents->get()
+    //         ->merge($attendanceDocuments->get())
+    //         ->sortByDesc('created_at');
+
+
+    //     $perPage = 10;
+    //     $currentPage = Paginator::resolveCurrentPage() ?: 1;
+    //     $pagedDocuments = $allDocuments->slice(($currentPage - 1) * $perPage, $perPage)->all();
+
+    //     $documentsForCurrentUser = new LengthAwarePaginator(
+    //         $pagedDocuments,
+    //         $allDocuments->count(),
+    //         $perPage,
+    //         $currentPage,
+    //         ['path' => Paginator::resolveCurrentPath()]
+    //     );
+
+    //     return view('users.home', compact(
+    //         'user',
+    //         'document',
+    //         'attendanceDocument', // تمرير وثيقة الحضور في حال البحث
+    //         'event',
+    //         'templateCount',
+    //         'recipientCount',
+    //         'documentsForCurrentUser' // يحتوي الآن على الوثائق ووثائق الحضور
+    //     ));
+    // }
+
+
     public function index(Request $request): View|Factory|Application
-    {
-        $user = auth()->user();
-        $document = null;      // ستبقى هذه للوثائق العادية
-        $attendanceDocument = null; // جديد: لوثائق الحضور
-        $event = null;
-        $templateCount = 0;
-        $recipientCount = 0;
+{
+    $user = auth()->user();
+    $document=null;
+    $attendanceDocument = null;
+    $event = null;
+    $templateCount = 0;
+    $recipientCount = 0;
 
-        if ($request->has('query')) {
-            $query = $request->query('query');
+    // 💡 التعديل هنا: استقبل قيمة البحث إما من 'query' (المتوقع لصفحة المستندات) أو 'search' (المُرسل من شريط البحث في صفحة الأحداث)
+    $query = $request->query('query') ?? $request->query('search');
 
-            // 1. البحث عن Document (الوثائق العادية) بالـ UUID أو الكود
-            $document = Document::query()
-                ->where('unique_code', $query)
-                ->orWhere('uuid', $query)
-                ->first();
+    if ($query) { 
+        // 1. البحث عن Document (الوثائق العادية) بالـ UUID أو الكود
+        $document = Document::query()
+            ->where('unique_code', $query)
+            ->orWhere('uuid', $query)
+            ->first();
 
-            // 2. البحث عن AttendanceDocument (وثائق الحضور) بالـ UUID أو الكود
-            $attendanceDocument = AttendanceDocument::query()
-                ->where('unique_code', $query) // إذا كان AttendanceDocument يحتوي على unique_code
-                ->orWhere('uuid', $query)      // إذا كان AttendanceDocument يحتوي على uuid
-                ->first();
+        // 2. البحث عن AttendanceDocument (وثائق الحضور) بالـ UUID أو الكود
+        $attendanceDocument = AttendanceDocument::query()
+            ->where('unique_code', $query) 
+            ->orWhere('uuid', $query)
+            ->first();
 
-            // 3. البحث عن event بالـ title (يبقى كما هو)
-            $event = Event::query()
-                ->where('title', 'like', '%'.$query.'%')
-                ->first();
+        // 3. البحث عن event بالـ title
+        $event = Event::query()
+            ->where('title', 'like', '%'.$query.'%')
+            ->first();
 
-            // 4. لو لقينا الحدث، نحسب العدد (نجمع الوثائق وقوالب الحضور)
-            if ($event) {
-                // عدد قوالب الوثائق العادية + عدد قوالب الحضور
-                $documentTemplateCount = DocumentTemplate::where('event_id', $event->id)->count();
-                $attendanceTemplateCount = AttendanceTemplate::where('event_id', $event->id)->count();
-                $templateCount = $documentTemplateCount + $attendanceTemplateCount;
+        // 4. لو لقينا الحدث، نحسب العدد (نجمع الوثائق وقوالب الحضور)
+        if ($event) {
+            // عدد قوالب الوثائق العادية + عدد قوالب الحضور
+            $documentTemplateCount = DocumentTemplate::where('event_id', $event->id)->count();
+            $attendanceTemplateCount = AttendanceTemplate::where('event_id', $event->id)->count();
+            $templateCount = $documentTemplateCount + $attendanceTemplateCount;
 
-                $recipientCount = Recipient::where('event_id', $event->id)->count();
-            }
+            $recipientCount = Recipient::where('event_id', $event->id)->count();
         }
-
-        // 5. جلب وثائق الوثائق العادية للمستخدم الحالي (للعرض في الصفحة)
-        $documents = Document::whereHas('recipient', function ($query) use ($user) {
-            $query->where('user_id', $user->id);
-        });
-
-        // 6. جلب وثائق الحضور للمستخدم الحالي (للعرض في الصفحة)
-        $attendanceDocuments = AttendanceDocument::whereHas('recipient', function ($query) use ($user) {
-            $query->where('user_id', $user->id);
-        });
-
-        // 7. دمج وتصفيف كل المستندات (Collection Merge)
-        // جمع كل المستندات وفرزها حسب تاريخ الإنشاء مثلاً
-        $allDocuments = $documents->get()
-            ->merge($attendanceDocuments->get())
-            ->sortByDesc('created_at');
-
-
-        $perPage = 10;
-        $currentPage = Paginator::resolveCurrentPage() ?: 1;
-        $pagedDocuments = $allDocuments->slice(($currentPage - 1) * $perPage, $perPage)->all();
-
-        $documentsForCurrentUser = new LengthAwarePaginator(
-            $pagedDocuments,
-            $allDocuments->count(),
-            $perPage,
-            $currentPage,
-            ['path' => Paginator::resolveCurrentPath()]
-        );
-
-        return view('users.home', compact(
-            'user',
-            'document',
-            'attendanceDocument', // تمرير وثيقة الحضور في حال البحث
-            'event',
-            'templateCount',
-            'recipientCount',
-            'documentsForCurrentUser' // يحتوي الآن على الوثائق ووثائق الحضور
-        ));
     }
+
+    // 5. جلب وثائق الوثائق العادية للمستخدم الحالي (للعرض في الصفحة)
+    $documents = Document::whereHas('recipient', function ($query) use ($user) {
+        $query->where('user_id', $user->id);
+    });
+
+    // 6. جلب وثائق الحضور للمستخدم الحالي (للعرض في الصفحة)
+    $attendanceDocuments = AttendanceDocument::whereHas('recipient', function ($query) use ($user) {
+        $query->where('user_id', $user->id);
+    });
+
+    // 7. دمج وتصفيف كل المستندات (Collection Merge)
+    // جمع كل المستندات وفرزها حسب تاريخ الإنشاء مثلاً
+    $allDocuments = $documents->get()
+        ->merge($attendanceDocuments->get())
+        ->sortByDesc('created_at');
+
+
+    $perPage = 10;
+    $currentPage = Paginator::resolveCurrentPage() ?: 1;
+    $pagedDocuments = $allDocuments->slice(($currentPage - 1) * $perPage, $perPage)->all();
+
+    $documentsForCurrentUser = new LengthAwarePaginator(
+        $pagedDocuments,
+        $allDocuments->count(),
+        $perPage,
+        $currentPage,
+        ['path' => Paginator::resolveCurrentPath()]
+    );
+
+    return view('users.home', compact(
+        'user',
+        'document',
+        'attendanceDocument', // تمرير وثيقة الحضور في حال البحث
+        'event',
+        'templateCount',
+        'recipientCount',
+        'documentsForCurrentUser' // يحتوي الآن على الوثائق ووثائق الحضور
+    ));
+}
 
     public function show($uuid): View|Application|Factory
     {

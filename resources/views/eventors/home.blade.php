@@ -67,10 +67,16 @@
 
 
 <!-- قسم البحث -->
-@if(auth()->check() && auth()->user()->hasAnyRole(['eventor', 'super admin', 'employee']))
+{{-- @if(auth()->check() && auth()->user()->hasAnyRole(['eventor', 'super admin', 'employee']))
     <div dir="rtl" class="text-left">
         @include('partials.search-bar')
     </div>
+@endif --}}
+@if(auth()->check() && auth()->user()->hasAnyRole(['eventor', 'super admin', 'employee']))
+    <div dir="rtl" class="text-left">
+        {{-- ⬅️ التعديل هنا: تمرير متغير باسم searchContext --}}
+        @include('partials.search-bar', ['searchContext' => 'home_event_title']) 
+    </div>
 @endif
 
 @if($events->isNotEmpty())

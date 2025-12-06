@@ -296,6 +296,8 @@
                 <label for="terms" class="inline-block align-middle">
                     <input type="checkbox" id="terms" name="terms_agreement" required class="w-4 h-4 ml-2" >
                     <span>{{ trans_db('i.agree') }} <a href="{{ route('about') }}#terms" class="text-blue-500 underline">{{ trans_db('terms') }}</a></span>
+                    <span>, <a href="{{ route('privacy') }}#terms" class="text-blue-500 underline">{{ trans_db('xterms') }}</a></span>
+
                 </label>
             </div>
 

@@ -2089,8 +2089,20 @@ class TranslationSeeder extends Seeder
             'ar' => 'مثال: 01012345678', // <--- القيمة العربية الجديدة
         ],
         'terms' => [
-            'ar' => 'الشروط والاحكام وسياسه الخصوصيه',
-            'en' => 'Terms and Conditions and Privacy Policy ', // <--- القيمة العربية الجديدة
+            'ar' => 'الشروط والاحكام ',
+            'en' => 'Terms and Conditions', // <--- القيمة العربية الجديدة
+        ],
+        'xterms' => [
+            'ar' => 'وسياسه الخصوصيه ',
+            'en' => 'Privacy Policy', // <--- القيمة العربية الجديدة
+        ],
+        'login.error' => [
+            'ar' => '  بيانات الدخول غير صحيحة',
+            'en' => 'Incorrect login details', // <--- القيمة العربية الجديدة
+        ],
+        'ex.name' => [
+            'ar' => 'اسم المنظم',
+            'en' => 'Organizer name', // <--- القيمة العربية الجديدة
         ],
         'scan.qr' => [
             'ar' => "امسح رمز QR",

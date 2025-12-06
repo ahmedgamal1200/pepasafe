@@ -1,22 +1,22 @@
 <section class="space max-w-xl mx-auto px-4 sm:px-0">
     @php
+        // 1. تحديد اسم الحقل بناءً على السياق الممرر (searchContext)
+        // إذا تم تمرير searchContext بقيمة 'home_event_title'، نستخدم 'search'. وإلا، نستخدم 'query'.
+        $inputName = isset($searchContext) && $searchContext === 'home_event_title' ? 'search' : 'query';
+        
+        // 2. تحديد القيمة التي سيتم عرضها في حقل الإدخال
+        $inputValue = request($inputName);
+
         // هذا الجزء يجب أن يكون معرّفًا مرة واحدة في بداية ملف الـ Blade
         $isRTL = app()->getLocale() === 'ar';
         $direction = $isRTL ? 'rtl' : 'ltr';
 
         // الترتيب المطلوب:
-        // العربية (RTL): [Input/Form Box] - [QR] - [Search]
-        // الإنجليزية (LTR): [Search] - [QR] - [Input/Form Box]
-
-        // العناصر بالترتيب في الكود هي: [QR] - [Search] - [Input]
-        
         if ($isRTL) {
-            // العربية (RTL): Input أولاً (order-first)، ثم QR، ثم Search
             $inputOrderSm = 'sm:order-first';
             $qrOrderSm = 'sm:order-2';
             $searchOrderSm = 'sm:order-last';
         } else {
-            // الإنجليزية (LTR): Search أولاً (order-first)، ثم QR، ثم Input
             $inputOrderSm = 'sm:order-last';
             $qrOrderSm = 'sm:order-2';
             $searchOrderSm = 'sm:order-first';
@@ -25,7 +25,7 @@
 
     <form action="{{ auth()->check() ? route('home.users') : route('homeForGuests') }}" method="GET" class="relative flex flex-col sm:flex-row items-stretch sm:items-center w-full">
         
-        {{-- 1. زرار الـ QR Code (سيظهر دائمًا كأول عنصر في الشاشات الصغيرة) --}}
+        {{-- 1. زرار الـ QR Code --}}
         @if(!auth()->check() || auth()->user()->hasRole(['user', 'eventor']) || auth()->user()->hasAnyPermission([
             'full access to events', 'search by qr code', 'full access'
         ]))
@@ -50,32 +50,32 @@
             auth()->user()->hasAnyPermission(['full access to events', 'search for a document', 'full access'])
         )
             @php
-                $paddingStart = $isRTL ? 'pr-4' : 'pl-4'; // المسافة في بداية النص
-                $paddingEnd = $isRTL ? 'pl-3' : 'pr-3';   // المسافة في نهاية النص
-                $textAlignment = $isRTL ? 'text-right' : 'text-left'; // محاذاة النص داخل الحقل
+                $paddingStart = $isRTL ? 'pr-4' : 'pl-4';
+                $paddingEnd = $isRTL ? 'pl-3' : 'pr-3';
+                $textAlignment = $isRTL ? 'text-right' : 'text-left';
             @endphp
 
             <div class="relative flex-grow {{ $inputOrderSm }}">
                 <input
-                    name="query"
+                    name="{{ $inputName }}" {{-- ⬅️ ديناميكي: 'search' لصفحة الـ Home و 'query' لبقية الصفحات --}}
                     type="text"
                     placeholder="{{ trans_db('placeholder.search') }}"
+                    value="{{ $inputValue }}" {{-- ⬅️ جديد: للاحتفاظ بقيمة البحث بعد الإرسال --}}
                     required
                     class="w-full border border-gray-300 rounded-lg
-                   {{ $paddingStart }} {{ $paddingEnd }} py-2
-                   focus:outline-none focus:ring-2 focus:ring-blue-400
-                   text-xs sm:text-base {{ $textAlignment }}"
+                    {{ $paddingStart }} {{ $paddingEnd }} py-2
+                    focus:outline-none focus:ring-2 focus:ring-blue-400
+                    text-xs sm:text-base {{ $textAlignment }}"
                     dir="{{ $direction }}"
                 />
             </div>
         @endif
     </form>
     
-    {{-- تعديل هام: تم إلغاء الـ margin-left الثابت هنا لضمان محاذاة النص مع حقل الإدخال في كل الاتجاهات --}}
-   <p class="mt-3 text-gray-700 text-center text-sm sm:text-base"
-   style="{{ app()->getLocale() === 'ar' ? 'margin-left: 115px;' : 'margin-right: 115px;' }}">
-    {{ trans_db('search.title') }}
-</p>
+    <p class="mt-3 text-gray-700 text-center text-sm sm:text-base"
+    style="{{ app()->getLocale() === 'ar' ? 'margin-left: 115px;' : 'margin-right: 115px;' }}">
+        {{ trans_db('search.title') }}
+    </p>
 
 
     <div id="qr-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
@@ -94,8 +94,16 @@
         const qrBtn = document.getElementById("start-qr-btn");
         const modal = document.getElementById("qr-modal");
         const closeBtn = document.getElementById("close-qr-modal");
-        const input = document.querySelector("input[name='query']");
-        const form = input.closest("form");
+        
+        // ⬅️ جديد: تمرير اسم الحقل من PHP إلى JavaScript
+        const inputNameJs = "{{ $inputName }}"; 
+        
+        // البحث عن حقل الإدخال بناءً على الاسم الديناميكي
+        const searchInput = document.querySelector(`input[name='${inputNameJs}']`); 
+        
+        // البحث عن النموذج باستخدام حقل الإدخال
+        const form = searchInput?.closest("form"); 
+
         let html5QrCode = null;
         let isScanning = false;
 
@@ -152,7 +160,8 @@
                         return;
                     }
 
-                    input.value = uuid;
+                    // ⬅️ استخدام searchInput بدلاً من input لتعيين القيمة
+                    searchInput.value = uuid; 
                     console.log("✅ UUID جاهز للإرسال:", uuid);
 
                     await stopScanning();

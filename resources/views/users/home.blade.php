@@ -80,7 +80,7 @@
                 </h2>
 
                 {{-- Start Date --}}
-                <div class="flex items-center text-gray-600 text-sm {{ $isAr ? 'justify-between flex-row-reverse' : 'justify-start' }}">
+                <div class="flex items-center text-gray-600 text-sm">
                     <i class="bi bi-calendar-check-fill text-lg text-blue-600 {{ $isAr ? 'ml-2' : 'mr-2' }}"></i>
                     <span class="font-medium">
                         {{ trans_db('search.event.start.date') }}: {{ $event->start_date }}
@@ -88,7 +88,7 @@
                 </div>
 
                 {{-- End Date --}}
-                <div class="flex items-center text-gray-600 text-sm {{ $isAr ? 'justify-between flex-row-reverse' : 'justify-start' }}">
+                <div class="flex items-center text-gray-600 text-sm">
                     <i class="bi bi-send-fill text-lg text-gray-500 {{ $isAr ? 'ml-2' : 'mr-2' }}"></i>
                     <span class="font-medium">
                         {{ trans_db('search.event.end.date') }}: {{ $event->end_date }}
@@ -96,7 +96,7 @@
                 </div>
 
                 {{-- Template Count --}}
-                <div class="flex items-center text-gray-600 text-sm {{ $isAr ? 'justify-between flex-row-reverse' : 'justify-start' }}">
+                <div class="flex items-center text-gray-600 text-sm">
                     <i class="bi bi-file-earmark-fill text-lg text-gray-500 {{ $isAr ? 'ml-2' : 'mr-2' }}"></i>
                     <span class="font-medium">
                         {{ trans_db('search.event.count.template') }}: {{ $templateCount }}
@@ -104,12 +104,26 @@
                 </div>
 
                 {{-- Participants Count --}}
-                <div class="flex items-center text-gray-600 text-sm mb-4 {{ $isAr ? 'justify-between flex-row-reverse' : 'justify-start' }}">
+                <div class="flex items-center text-gray-600 text-sm">
                     <i class="bi bi-people-fill text-lg text-gray-500 {{ $isAr ? 'ml-2' : 'mr-2' }}"></i>
                     <span class="font-medium">
                         {{ trans_db('search.event.count.participants') }}: {{ $recipientCount }}
                     </span>
                 </div>
+
+                <div class="flex items-center text-gray-600 text-sm">
+    <i class="bi bi-send-fill text-lg text-gray-500 {{ $isAr ? 'ml-2' : 'mr-2' }}"></i>
+
+    <span class="font-medium">
+        {{ trans_db('ex.name') }}:
+
+        <a href="{{ route('showProfileToGuest', $event->user->slug) }}"
+            class="text-blue-600 hover:text-blue-800 underline transition duration-150 ease-in-out">
+            {{ $event->user->name }}
+        </a>
+    </span>
+</div>
+
 
                 @if(auth()->check() && auth()->user()->hasAnyPermission(['manage events', 'full access', 'full access to events']))
                     <div class="flex justify-center items-center mt-4">
@@ -132,18 +146,18 @@
 <!-- بطاقة النتيجة صغيرة على اليمين -->
 @if(request()->has('query') && $document)
     @php
-        // تحديد ما إذا كانت اللغة الحالية هي العربية (RTL)
-        $isRtl = (app()->getLocale() === 'ar');
-        $dirClass = $isRtl ? 'rtl' : 'ltr';
-        // فئة المحاذاة للنصوص داخل القسم
-        $textAlignStart = $isRtl ? 'text-right' : 'text-left';
-        // فئة الهامش للعنوان العلوي (Mr/Ml)
-        $marginStart = $isRtl ? 'ml-2' : 'mr-2';
+    // تحديد ما إذا كانت اللغة الحالية هي العربية (RTL)
+    $isRtl = (app()->getLocale() === 'ar');
+    $dirClass = $isRtl ? 'rtl' : 'ltr';
+    // فئة المحاذاة للنصوص داخل القسم
+    $textAlignStart = $isRtl ? 'text-right' : 'text-left';
+    // فئة الهامش للعنوان العلوي (Mr/Ml)
+    $marginStart = $isRtl ? 'ml-2' : 'mr-2';
 
-        // **التعديل المطلوب:**
-        // العربية (RTL): mx-auto lg:mr-5 lg:ml-auto (محاذاة لليمين)
-        // الإنجليزية (LTR): mx-auto lg:ml-5 lg:mr-auto (محاذاة لليسار)
-        $cardMargin = $isRtl ? 'mx-auto lg:mr-5 lg:ml-auto' : 'mx-auto lg:ml-5 lg:mr-auto';
+    // **التعديل المطلوب:**
+    // العربية (RTL): mx-auto lg:mr-5 lg:ml-auto (محاذاة لليمين)
+    // الإنجليزية (LTR): mx-auto lg:ml-5 lg:mr-auto (محاذاة لليسار)
+    $cardMargin = $isRtl ? 'mx-auto lg:mr-5 lg:ml-auto' : 'mx-auto lg:ml-5 lg:mr-auto';
     @endphp
 
     <div dir="{{ $dirClass }}">
@@ -232,19 +246,19 @@
 
         @foreach($documentsForCurrentUser as $doc)
             @php
-                // تحديد ما إذا كان المستند هو Document أو AttendanceDocument
-                $isAttendance = $doc instanceof AttendanceDocument;
-                // تحديد مسار العرض بناءً على نوع المستند
-                $route = $isAttendance ? route('attendance.show', $doc->uuid) : route('documents.show', $doc->uuid);
-                // تحديد اسم القالب
-                $title = $doc->template->title ?? ($doc->template ? 'وثيقة حضور' : '');
-                // تحديد مسار الصورة
-                $filePath = asset('storage/' . $doc->file_path);
+        // تحديد ما إذا كان المستند هو Document أو AttendanceDocument
+        $isAttendance = $doc instanceof AttendanceDocument;
+        // تحديد مسار العرض بناءً على نوع المستند
+        $route = $isAttendance ? route('attendance.show', $doc->uuid) : route('documents.show', $doc->uuid);
+        // تحديد اسم القالب
+        $title = $doc->template->title ?? ($doc->template ? 'وثيقة حضور' : '');
+        // تحديد مسار الصورة
+        $filePath = asset('storage/' . $doc->file_path);
 
-                // تحديد تاريخ الإرسال/الإصدار
-                $sendDate = $doc->template->send_at ? $doc->template->send_at->format('Y-m-d') : 'غير محدد';
-                // تحديد الحدث
-                $eventTitle = $doc->template->event->title ?? '';
+        // تحديد تاريخ الإرسال/الإصدار
+        $sendDate = $doc->template->send_at ? $doc->template->send_at->format('Y-m-d') : 'غير محدد';
+        // تحديد الحدث
+        $eventTitle = $doc->template->event->title ?? '';
             @endphp
 
             <a href="{{ $route }}">

@@ -7,11 +7,16 @@
     // تحديد محاذاة العناوين (يمين في AR، وفي EN وسط في الجوال ويسار في MD)
     $textAlignCenterOrStart = $isRtl ? 'text-right' : 'text-center md:text-left';
     // تحديد محاذاة عناصر القائمة للروابط السريعة وعناصر الاتصال
+    // items-end في RTL تضمن أن القائمة تبدأ محاذية لليمين
     $listItemAlignment = $isRtl ? 'items-end w-full' : 'items-center md:items-start';
     // تحديد عرض القائمة للغة العربية (لضمان محاذاة العناصر إلى اليمين داخل العمود)
     $listWidth = $isRtl ? 'w-full' : '';
-    // تحديد اتجاه عناصر الـ Flex في الروابط: معكوس (الأيقونة يمين) في AR وعادي في EN
-    $linkFlexDirection = $isRtl ? 'flex-row-reverse' : 'flex-row';
+
+    // *** التعديل الهام هنا: نستخدم 'flex-row' دائماً. ***
+    // 'flex-row-reverse' كانت تعكس الترتيب إلى [النص] [الأيقونة]، مما يضع الأيقونة في اليسار.
+    // 'flex-row' تحافظ على الترتيب [الأيقونة] [النص]، وحيث أن الاتجاه العام هو RTL (dir="rtl")
+    // فإن الأيقونة ستظهر في اليمين كأول عنصر مرئي.
+    $linkFlexDirection = 'flex-row';
 
     $branding = \App\Models\Logo::first();
     $siteName = $branding->site_name ?? 'Pepasafe';
@@ -44,25 +49,29 @@
                 <h3 class="text-lg font-semibold mb-4 {{ $textAlignCenterOrStart }}">{{ trans_db('footer.quick_links_title') }}</h3>
                 <ul class="space-y-3 text-sm flex flex-col {{ $listItemAlignment }}">
                     <li class="w-full">
-                        <a href="{{ route('privacy') }}" class="transition-colors duration-200 hover:text-blue-400 flex items-center gap-2 {{ $linkFlexDirection }} {{ $isRtl ? 'justify-end' : '' }}">
+                        {{-- تم إزالة justify-end و flex-row-reverse من هنا --}}
+                        <a href="{{ route('privacy') }}" class="transition-colors duration-200 hover:text-blue-400 flex items-center gap-2 {{ $linkFlexDirection }}">
                             <i class="fas fa-shield-alt text-blue-300"></i>
                             {{ trans_db('footer.privacy_policy') }}
                         </a>
                     </li>
                     <li class="w-full">
-                        <a href="{{ route('terms') }}" class="transition-colors duration-200 hover:text-blue-400 flex items-center gap-2 {{ $linkFlexDirection }} {{ $isRtl ? 'justify-end' : '' }}">
+                        {{-- تم إزالة justify-end و flex-row-reverse من هنا --}}
+                        <a href="{{ route('terms') }}" class="transition-colors duration-200 hover:text-blue-400 flex items-center gap-2 {{ $linkFlexDirection }}">
                             <i class="fas fa-file-contract text-blue-300"></i>
                             {{ trans_db('footer.terms_and_conditions') }}
                         </a>
                     </li>
                     <li class="w-full">
-                        <a href="{{ route('about') }}#contact" class="transition-colors duration-200 hover:text-blue-400 flex items-center gap-2 {{ $linkFlexDirection }} {{ $isRtl ? 'justify-end' : '' }}">
+                        {{-- تم إزالة justify-end و flex-row-reverse من هنا --}}
+                        <a href="{{ route('about') }}#contact" class="transition-colors duration-200 hover:text-blue-400 flex items-center gap-2 {{ $linkFlexDirection }}">
                             <i class="fas fa-headset text-blue-300"></i>
                             {{ trans_db('footer.contact_us') }}
                         </a>
                     </li>
                     <li class="w-full">
-                        <a href="{{ route('about') }}#about-us" class="transition-colors duration-200 hover:text-blue-400 flex items-center gap-2 {{ $linkFlexDirection }} {{ $isRtl ? 'justify-end' : '' }}">
+                        {{-- تم إزالة justify-end و flex-row-reverse من هنا --}}
+                        <a href="{{ route('about') }}#about-us" class="transition-colors duration-200 hover:text-blue-400 flex items-center gap-2 {{ $linkFlexDirection }}">
                             <i class="fas fa-info-circle text-blue-300"></i>
                             {{ trans_db('footer.about_us') }}
                         </a>
@@ -75,13 +84,15 @@
                 <h3 class="text-lg font-semibold mb-4 {{ $textAlignCenterOrStart }}">{{ trans_db('footer.contact_title') }}</h3>
                 <ul class="space-y-3 text-sm flex flex-col {{ $listItemAlignment }}">
                     <li class="w-full">
-                        <a href="mailto:info@example.com" class="transition-colors duration-200 hover:text-blue-400 flex items-center gap-2 {{ $linkFlexDirection }} {{ $isRtl ? 'justify-end' : '' }}">
+                        {{-- تم إزالة justify-end و flex-row-reverse من هنا --}}
+                        <a href="mailto:info@example.com" class="transition-colors duration-200 hover:text-blue-400 flex items-center gap-2 {{ $linkFlexDirection }}">
                             <i class="fas fa-envelope text-blue-300"></i>
                             info@example.com
                         </a>
                     </li>
                     <li class="w-full">
-                        <a href="tel:+201234567890" class="transition-colors duration-200 hover:text-blue-400 flex items-center gap-2 {{ $linkFlexDirection }} {{ $isRtl ? 'justify-end' : '' }}">
+                        {{-- تم إزالة justify-end و flex-row-reverse من هنا --}}
+                        <a href="tel:+201234567890" class="transition-colors duration-200 hover:text-blue-400 flex items-center gap-2 {{ $linkFlexDirection }}">
                             <i class="fas fa-phone-alt text-blue-300"></i>
                             +20 123 456 7890
                         </a>
@@ -92,8 +103,8 @@
             {{-- العمود الرابع: تابعنا على (السوشيال ميديا) --}}
             <div class="flex flex-col items-center md:items-start">
                 <h3 class="text-lg font-semibold mb-4 {{ $textAlignStart }}">{{ trans_db('footer.follow_us_title') }}</h3>
-                {{-- استخدام space-x-6 و rtl:space-x-reverse يحل مشكلة التباعد في كلا الاتجاهين --}}
-                <div class="flex justify-center md:justify-start text-2xl {{ $isRtl ? 'space-x-4 rtl:space-x-reverse' : 'space-x-6' }}">
+                {{-- استخدام space-x-4 و rtl:space-x-reverse يحل مشكلة التباعد في كلا الاتجاهين --}}
+                <div class="flex justify-center md:justify-start text-2xl space-x-4 {{ $isRtl ? 'rtl:space-x-reverse' : '' }}">
                     <a href="{{ trans_db('footer.facebook_link') }}" class="transition-colors duration-200 hover:text-blue-400" title="Facebook">
                         <i class="fab fa-facebook-square"></i>
                     </a>
